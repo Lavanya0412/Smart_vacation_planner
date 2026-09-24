@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signup</title>
+<link rel="stylesheet" href="css/signup.css" />
+  <link rel="icon" href="data:," />
+  <style></style>
+  
+</head>
+<body>
+
+  <!-- Full-screen blurred background -->
+  <div class="bg-image"></div>
+
+  <!-- Centered frosted-glass overlay with form -->
+  <div class="form-overlay">
+    <div class="form-box">
+      <div class="form-container">
+        <div class="form-left">
+          <h1>Traveling!</h1>
+          <form id="signupForm" autocomplete="on" novalidate>
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Full Name" required autocomplete="name" />
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="Email" required autocomplete="email" />
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Password" required autocomplete="new-password" />
+
+            <label for="role">Role</label>
+            <select id="role" name="role" required autocomplete="organization-title">
+              <option value="">Select Role</option>
+              <option value="USER">User</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+
+            <button type="submit">SIGN UP</button>
+          </form>
+          <p>Already have an account? <a href="login.html">Login here</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/signup.js"></script>
+</body>
+</html>

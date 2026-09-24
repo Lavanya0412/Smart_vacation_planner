@@ -1,0 +1,94 @@
+/* 1. Full-screen background */
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+.bg-image {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: url('/images/signup.png') center/cover no-repeat fixed;
+
+  background-size: cover;
+  filter: blur(4px);
+  z-index: -1;
+}
+
+
+
+/* 2. Frosted-glass overlay */
+.form-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* 3. Centered form container */
+.form-box {
+  background: rgba(255,255,255,0.6);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  width: 90%;
+  max-width: 500px;
+  padding: 40px;
+}
+
+/* 4. Form layout and styling */
+.form-container {
+  display: flex;
+  justify-content: center;
+}
+.form-left {
+  width: 100%;
+}
+.form-left h1 {
+  font-size: 32px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.form-left form {
+  display: flex;
+  flex-direction: column;
+}
+.form-left label {
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+.form-left input,
+.form-left select {
+  margin-bottom: 15px;
+  padding: 12px;
+  font-size: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.form-left button {
+  padding: 12px;
+  font-size: 16px;
+  background-color: #00aaff;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.form-left button:hover {
+  background-color: #0088cc;
+}
+.form-left p {
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* 5. Responsive adjustments */
+@media (max-width: 768px) {
+  .form-box {
+    padding: 20px;
+    max-width: 90%;
+  }
+}

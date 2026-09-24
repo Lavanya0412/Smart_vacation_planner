@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+  <div class="bg-image"></div>
+
+  <div class="form-overlay">
+    <div class="form-box">
+      <main class="form-container">
+        <div class="form-left">
+          <h1>Traveling!</h1>
+          <form id="loginForm" autocomplete="on" novalidate>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="Email" required autocomplete="email">
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
+
+            <button type="submit">LOGIN</button>
+          </form>
+          <p>Don't have an account? <a href="signup.html">Signup here</a></p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/login.js" defer></script>
+</body>
+</html>

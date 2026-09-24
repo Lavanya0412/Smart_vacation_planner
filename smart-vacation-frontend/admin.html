@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Destination Dashboard</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+      color: #333;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0 15px 0;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #007BFF;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #searchResults div {
+      border: 1px solid #ddd;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 5px;
+      background: #fafafa;
+    }
+    #searchResults img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin-top: 10px;
+      border-radius: 5px;
+    }
+    .hidden {
+      display: none;
+    }
+    .status {
+      text-align: center;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Admin Destination Dashboard</h1>
+
+    <div id="loginSection">
+      <h2>Login</h2>
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button onclick="login()">Login</button>
+      <p class="status" id="loginStatus"></p>
+    </div>
+
+    <div id="adminSection" class="hidden">
+      <h2>Add Destination (Admin only)</h2>
+      <input type="text" id="destName" placeholder="Destination name" />
+      <input type="text" id="destCity" placeholder="City" />
+      <input type="text" id="destCountry" placeholder="Country" />
+      <input type="text" id="destDesc" placeholder="Description" />
+      <input type="text" id="destImage" placeholder="Image URL" />
+      <input type="number" id="destBudget" placeholder="Estimated Daily Budget" />
+      <button onclick="addDestination()">Add Destination</button>
+      <p class="status" id="addStatus"></p>
+    </div>
+
+    <div id="searchSection" class="hidden">
+      <h2>Search Destinations</h2>
+      <input type="text" id="searchQuery" placeholder="Destination name">
+      <button onclick="searchDestination()">Search</button>
+      <div id="searchResults"></div>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND_URL = "http://localhost:9097";
+    let basicAuthHeader = '';
+
+    window.addEventListener("load", () => {
+      // On page load, check if credentials are stored and validate admin access
+      const storedAuth = sessionStorage.getItem("basicAuth");
+      if (storedAuth) {
+        basicAuthHeader = storedAuth;
+        checkAdminAccess();
+      }
+    });
+
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      if (!email || !password) {
+        document.getElementById("loginStatus").innerText = "Please enter email and password.";
+        return;
+      }
+
+      const encoded = btoa(`${email}:${password}`);
+      basicAuthHeader = `Basic ${encoded}`;
+      sessionStorage.setItem("basicAuth", basicAuthHeader);
+
+      checkAdminAccess();
+    }
+
+    async function checkAdminAccess() {
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/destinations/search?name=Goa`, {
+          method: "GET",
+          headers: {
+            "Authorization": basicAuthHeader,
+            "Content-Type": "application/json"
+          }
+        });
+
+        if (response.status === 200) {
+          document.getElementById("loginStatus").innerText = "Login successful as ADMIN!";
+          document.getElementById("loginSection").classList.add("hidden");
+          document.getElementById("adminSection").classList.remove("hidden");
+          document.getElementById("searchSection").classList.remove("hidden");
+        } else if (response.status === 403) {
+          sessionStorage.removeItem("basicAuth");
+          document.getElementById("loginStatus").innerText = "Access denied: You are not an admin.";
+        } else {
+          sessionStorage.removeItem("basicAuth");
+          document.getElementById("loginStatus").innerText = "Login failed: Incorrect credentials.";
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById("loginStatus").innerText = "Error contacting server.";
+        sessionStorage.removeItem("basicAuth");
+      }
+    }
+
+    async function addDestination() {
+      const dest = {
+        name: document.getElementById("destName").value.trim(),
+        city: document.getElementById("destCity").value.trim(),
+        country: document.getElementById("destCountry").value.trim(),
+        description: document.getElementById("destDesc").value.trim(),
+        imageUrl: document.getElementById("destImage").value.trim(),
+        estimatedDailyBudget: parseInt(document.getElementById("destBudget").value)
+      };
+
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/destinations`, {
+          method: "POST",
+          headers: {
+            "Authorization": basicAuthHeader,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(dest)
+        });
+
+        if (response.status === 201 || response.status === 200) {
+          document.getElementById("addStatus").innerText = "Destination added successfully!";
+        } else {
+          document.getElementById("addStatus").innerText = "Failed to add destination.";
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById("addStatus").innerText = "Error adding destination.";
+      }
+    }
+
+    async function searchDestination() {
+      const query = document.getElementById("searchQuery").value.trim();
+      if (!query) {
+        document.getElementById("searchResults").innerText = "Enter a search term.";
+        return;
+      }
+
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/destinations/search?name=${encodeURIComponent(query)}`, {
+          method: "GET",
+          headers: {
+            "Authorization": basicAuthHeader,
+            "Content-Type": "application/json"
+          }
+        });
+
+        if (!response.ok) {
+          document.getElementById("searchResults").innerText = `Error: ${response.status}`;
+          return;
+        }
+
+        const data = await response.json();
+
+        if (data.length === 0) {
+          document.getElementById("searchResults").innerText = "No destinations found.";
+          return;
+        }
+
+        let html = "";
+        data.forEach(dest => {
+          html += `
+            <div>
+              <h3>${dest.name}</h3>
+              <img src="${dest.imageUrl}" alt="${dest.name}">
+              <strong>City:</strong> ${dest.city}<br/>
+              <strong>Country:</strong> ${dest.country}<br/>
+              <strong>Description:</strong> ${dest.description}<br/>
+              <strong>Estimated Daily Budget:</strong> ₹${dest.estimatedDailyBudget}
+            </div>
+          `;
+        });
+        document.getElementById("searchResults").innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        document.getElementById("searchResults").innerText = "Error searching destination.";
+      }
+    }
+  </script>
+</body>
+</html>
